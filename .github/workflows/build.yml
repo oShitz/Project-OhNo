@@ -1,4 +1,4 @@
-name: Build and Release GBA ROM
+name: Build and Release NDS ROM
 
 on:
   push:
@@ -19,10 +19,10 @@ jobs:
       - name: Compile ROM
         run: make
 
-      - name: Publish latest game.gba release
+      - name: Publish latest test.nds release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Latest GBA Build
-          files: game.gba
+          name: Latest NDS Build
+          files: TESST.NDS
           make_latest: true

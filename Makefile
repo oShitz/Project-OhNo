@@ -1,32 +1,20 @@
-TARGET   := game
-SOURCES  := src
-INCLUDES := include
+TARGET  := game
+SOURCES := src
 
-export PATH := $(DEVKITARM)/bin:$(PATH)
-PREFIX := arm-none-eabi-
+include $(DEVKITARM)/ds_rules
 
-CC      := $(PREFIX)gcc
-OBJCOPY := $(PREFIX)objcopy
-GBAFIX  := gbafix
-
-ARCH    := -mthumb -mthumb-interwork
-CFLAGS  := -g -Wall -O2 -mcpu=arm7tdmi -mtune=arm7tdmi -fomit-frame-pointer -ffast-math $(ARCH)
-LDFLAGS := $(ARCH) -specs=gba.specs -Wl,-Map,$(TARGET).map
+ARCH    := -march=armv5te -mtune=arm946e-s -mthumb
+CFLAGS  := -g -Wall -O2 $(ARCH) -DARM9 -D__NDS__ -I$(LIBNDS)/include -I$(CALICO)/include
+LDFLAGS := -specs=$(CALICO)/share/ds9.specs $(ARCH)
+LIBS    := -L$(LIBNDS)/lib -L$(CALICO)/lib -lnds9 -lcalico_ds9
 
 CFILES  := $(wildcard $(SOURCES)/*.c)
 OFILES  := $(CFILES:.c=.o)
 
-all: $(TARGET).gba
+all: $(TARGET).nds
 
-$(TARGET).gba: $(TARGET).elf
-	$(OBJCOPY) -O binary $< $@
-	$(GBAFIX) $@
+$(TARGET).elf: $(OFILES) ; $(CC) $(LDFLAGS) $(OFILES) $(LIBS) -o $@
 
-$(TARGET).elf: $(OFILES)
-	$(CC) $(OFILES) $(LDFLAGS) -o $@
+%.o: %.c ; $(CC) $(CFLAGS) -c $< -o $@
 
-%.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
-
-clean:
-	rm -f $(OFILES) $(TARGET).elf $(TARGET).gba $(TARGET).map
+clean: ; rm -f $(OFILES) $(TARGET).elf $(TARGET).nds
